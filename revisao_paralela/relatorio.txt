@@ -1,0 +1,276 @@
+Revisão independente do projeto Zombicide — V6Trabalho paralelo · análise crítica · 09/12/2026
+Uma mesa mais fluida.Um motor mais previsível.
+Revisão do aplicativo Zombicide 2ª Edição, do planejamento ao uso prático. Sugestões dentro da proposta atual e caminhos alternativos. O desenvolvimento permanece pausado; nenhuma recomendação foi incorporada ao HTML da V6.
+ParecerEvidênciasPlanejamentoProposta visualEstrutura18 recomendaçõesAlternativasExecução
+Meu parecer
+Eu preservaria o núcleo de regras e integridade já construído, mas mudaria a maneira de organizar o desenvolvimento e o uso durante a partida. O maior ganho agora está em reduzir a distância entre a decisão na mesa, a ação na tela e a conferência do resultado.
+O caminho que eu escolheria: um assistente de mesa física com regras identificadas, ficha do sobrevivente ativo em primeiro plano, um motor modular e recuperação confiável de partidas. Eu adiaria um tabuleiro virtual completo e a colaboração entre aparelhos até essa base estar previsível.
+O aplicativo já passou de uma ficha digital simples: controla cópias físicas, custos, escolhas e efeitos reversíveis. Isso é valioso. A mesma riqueza aumenta a necessidade de fronteiras claras: quando o aplicativo decide, quando apenas registra e quando deve pedir uma confirmação do tabuleiro.
+Eu manteria
+Identidade por cópia, auditoria independente, desfazer/refazer transacional, retomada de resoluções e possibilidade de ajuste manual.
+Eu reorganizaria
+Fonte de desenvolvimento, perfis de regras, recuperação de backups, histórico, acessos ao inventário e hierarquia da tela durante o turno.
+Eu experimentaria depois
+Modo mínimo, dados físicos, celulares individuais, diário de campanha e uma saída limpa para transmissão.
+O que foi analisado
+Leitura da V6 e dos módulos/geradores locais, inspeção sintática dos scripts, histórico das versões e relatórios existentes. Também executei uma sessão exploratória em Playwright/Chromium, em contextos novos: preparação, um turno de Doug, inventário, 50 embaralhamentos com medições, F5 e carregamento com recursos externos bloqueados.
+Os 174 cenários aprovados na V6 foram consultados como evidência histórica; não foram reexecutados integralmente nesta revisão. Esta é uma avaliação de produto, arquitetura e usabilidade, não uma nova certificação de todas as regras nem um ensaio com jogadores reais.
+Inspeção estática e linhas do código · Medições exploratórias · Histórico consolidado · Validação funcional anterior
+Evidências que sustentam as sugestões
+349 KBHTML da V6: 348.930 bytes; dois blocos de script e 222 declarações de função encontradas pelo parser.1.303 pxInício do painel da ficha no documento, em um ensaio com viewport de 1440 × 900 e um sobrevivente.5 slotsAcionadores da ficha observados como DIVs, com tabIndex −1 e sem papel de botão ou rótulo acessível próprio.
+ConstataçãoInterpretaçãoGrau de certeza
+| O parser encontra cinco reatribuições diretas de render, além da declaração original. Há outras camadas para salvar, ações e habilidades. | Rastrear a ordem de efeitos exige conhecer os encadeamentos. Recomendo módulos e pontos de entrada explícitos; tamanho do arquivo, isoladamente, não prova lentidão. | Estrutura observada; custo de manutenção inferido.
+| A ficha começa abaixo de uma viewport de 900 px; informações de configuração e andamento ocupam o topo. | O foco do turno pede uma visão de jogo separada da preparação. | Posição medida no cenário registrado; não é uma medição de todos os dispositivos.
+| Slots sem foco de teclado e movimento de inventário baseado em arraste. Controles de HP/PA medidos com 22 × 28 px. | Oferecer botões e seleção de destino. A meta visual sugerida de 44 px é deste projeto; não declaro falha automática de WCAG apenas pelo tamanho. | DOM e dimensões observados; auditoria completa de acessibilidade não feita.
+| Exportação do estado da partida e importação via loadPrefs para personalizações. | Não identifiquei um fluxo equivalente para importar o JSON completo da partida. Backup portátil precisa de teste de ida e volta. | Inspeção estática; não se afirma impossibilidade de recuperação manual por ferramentas externas.
+| A chave de partida é zombicide2ed.partida.v1 e versões são servidas na mesma origem. | Separar versão de motor, catálogo, esquema e perfil. Há risco de gravação por versões/abas distintas; não observei corrupção por esse motivo. | Chave observada; risco de compatibilidade inferido.
+Crescimento do estado salvo
+No ensaio isolado de um sobrevivente, o JSON foi de 34,137 para 739,872 bytes UTF-8 após 50 embaralhamentos: cerca de 21.7 vezes o tamanho inicial. Houve 100 chamadas adicionais a Storage.setItem. F5 preservou o estado integral e não foram observadas exceções JavaScript.
+Tamanho do JSON serializado por quantidade de embaralhamentos34,1 KB no início, 144,9 KB após dez, 339,5 KB após vinte e cinco e 739,9 KB após cinquenta. Medida em bytes UTF-8, não quota do navegador.
+0 operações34.1 KB
+10 operações144.9 KB
+25 operações339.5 KB
+50 operações739.9 KB
+Cenário exploratório: um sobrevivente, sem upload de imagens. Não mede latência ou quota real.
+Bytes UTF-8 são uma medida comparável da serialização; não representam diretamente o consumo de quota, cuja contabilização varia. Não esgotei o armazenamento e não medi travamento ou tempo de quadro.
+Web Storage tem operações síncronas; por isso reduzir serializações/gravações integrais é uma precaução justificada, mesmo sem travamento observado. MDN — Web Storage e operações síncronas. Para volume estruturado, histórico e blobs, IndexedDB é uma alternativa com transações e operações assíncronas; ainda exige política de retenção e backup. MDN — IndexedDB.
+Dependência de recursos externos
+Com o servidor local disponível, mas bloqueando os demais endereços, houve 32 requisições bloqueadas e o retrato de Doug ficou com largura natural zero. Isso mostra dependência dos recursos externos; não significa que toda a lógica de jogo deixou de funcionar. O ensaio não equivale a uma instalação offline completa.
+Captura do estado atual na primeira tela de jogoFicha sem recursos externos
+O que eu faria antes de escrever a próxima função
+Decisão de preparaçãoMinha proposta inicialMotivo
+| Quem opera? | Um operador principal, com grupo consultável. | É compatível com o estado local e evita introduzir sincronização antes de precisar dela.
+| O que o aplicativo controla? | Cartas, ações, atributos, resolução e histórico. Tabuleiro, Zonas e conferência das eliminações ficam físicos. | Evita manter a mesma realidade em dois lugares.
+| Qual regra vale? | Regras da mesa identificadas e versionadas; origem por regra; manual como referência separada. | As decisões aprovadas pelo usuário não devem ser substituídas por uma interpretação supostamente oficial.
+| Como terminar uma entrega? | Comportamento definido, caso válido, inválido, limite, efeito em desfazer/F5 e conferência visual. | Cria um critério concreto de conclusão.
+| Qual dispositivo orientar? | Notebook/tablet como tela principal; celular com foco em um sobrevivente. | Mesma informação não precisa ter a mesma composição em todos os tamanhos.
+| O que é campanha? | Decidir entre apenas seleção de missão e diário de várias sessões. | O nome atual sugere uma continuidade que não identifiquei como entidade persistente.
+Uma matriz de regras em vez de mais condicionais dispersas
+Eu registraria regra, origem, perfil, entrada necessária, efeito e nível de automação. As regras hoje acordadas para dados extras, prioridades, Molotov e distribuição continuam valendo no perfil atual. A revisão não julga essas escolhas como defeitos. Para um perfil oficial futuro, usaria uma revisão específica do Referência oficial para documentação de regras, sem misturar definições.
+ExemploClassificação sugeridaResponsabilidade
+| Única Amarela aos 7 PA | Automática | Aplicar uma vez e refletir nas ações.
+| Ganho de PA por dado aceito | Assistida | Aplicativo calcula; jogador confirma a eliminação.
+| Prioridade e resistência do zumbi no tabuleiro | Manual neste escopo | Jogador confere; UI oferece lembrete contextual.
+| Texto livre de habilidade personalizada | Manual até mapear efeito estruturado | Nunca prometer interpretação universal do texto.
+O editor deve guardar efeitos tipados, como categoria de ataque, quantidade e condição, separadamente da redação da carta. O projeto já possui bastante metadado estruturado; eu consolidaria esse caminho, evitando acrescentar novas regras baseadas em reconhecer palavras em texto ou em nomes de arquivos de ícones.
+Uma proposta visual e prática
+Na hora de jogar, a tela deve responder primeiro: quem está agindo, o que tem nas mãos, quantas ações restam e o que acabou de mudar?
+Preparar
+Missão, perfil de regras, elenco, composição dos baralhos e checklist físico. A conclusão leva para a mesa.
+Mesa
+Ficha ativa, ações e resolução próxima. Grupo compacto, últimas ações e resumo de efeitos sem configuração ocupando o topo.
+Revisar / exibir
+Histórico e backup em área própria; saída visual de espectadores separada da operação.
+Abrir demonstração interativa
+A demonstração permite atacar com resultados fixos, aceitar, confirmar PA por clique, atribuir fogo amigo a Amy, cancelar, desfazer/refazer e mover equipamento sem arraste. Também permite selecionar dados físicos na preparação e ver uma composição somente leitura. Os dados são fictícios, ficam só na memória e não têm ligação com os salvamentos da V6.
+Proposta independente. A composição e as interações são demonstrativas, não uma nova versão do motor.
+O que mudaria no uso de cartas e dados
+Manter duplo clique e arraste como atalhos opcionais. Adicionar caminhos claros por clique e teclado.
+Exibir atributos da arma fora da arte, mantendo a imagem ampliada quando a pessoa precisa reconhecer a carta física.
+Dar feedback de uma operação completa: ação consumida, PA confirmado, dano atribuído, cartas descarregadas e acertos não confirmados.
+Usar contexto para explicar uma ação indisponível: “arma descarregada”, “sem ação” ou “confirme a escolha pendente”.
+Manter a fonte de sistema já escolhida; a legibilidade depende mais de tamanho, contraste e hierarquia do que de uma fonte temática nova.
+A W3C orienta oferecer uma alternativa de ponteiro sem arraste para funções que dependem desse gesto. W3C — alternativa a movimentos de arrastar. O critério de tamanho mínimo de alvo usa 24 × 24 CSS px ou exceções, incluindo espaçamento; para os controles principais desta mesa proponho uma meta mais confortável de 44 px. W3C — tamanho mínimo de alvos. Isto é orientação de projeto, não um laudo de conformidade.
+Como eu apresentaria o fim de um ataque
+Exemplo de comprovante: Ataque com duas Pistolas · 1 ação · 3 dados aceitos · 2 acertos confirmados = +2 PA · 1 erro atribuído a Amy = −1 HP · ambas as armas descarregadas, quando aplicável. As eliminações continuam conferidas no tabuleiro.
+O objetivo é permitir uma conferência curta, não acrescentar uma nova confirmação obrigatória para toda ação simples.
+Estrutura que eu adotaria
+Não começaria por trocar o framework. Primeiro separaria as responsabilidades que hoje se acumulam no HTML e em sobrescritas sucessivas. O HTML único pode continuar existindo como artefato final de distribuição.
+Interfaceclique / toque / tecladoComandointenção + contextoMotor de regrasvalidação + novo estadoTransaçãohistórico + persistênciaVisões e efeitosUI / áudio / exibição
+src/
+domain/         estado, cartas, inventário, combate, habilidades
+application/    comandos, transações e casos de uso
+persistence/    saves, importação, exportação e migrações
+ui/             componentes, navegação, acessibilidade
+presentation/   saída somente leitura para exibição
+data/             catálogo + perfis de regra versionados
+assets/           recursos distribuíveis com manifesto
+tests/            invariantes, regras, migração e fluxos
+dist/             HTML ou pacote gerado para jogar
+Uma única autoridade para cada fato
+Separaria modelo da carta (estatísticas), cópia física (identidade e marcadores) e localização (compra, descarte, mão, mochila, chão ou recebimento). As listas da interface devem ser projeções dessa informação. O desenho atual já distingue modelo e cópia e possui auditoria; eu reduziria o trabalho necessário para manter seus índices coerentes.
+Consultas sem mutação e migrações explícitas
+O fluxo atual chama normalização durante renderização/salvamento, e registros de habilidade são completados em funções consultadas pela UI. Isso é funcional, mas torna a leitura do código menos previsível. Eu faria a migração ao carregar a partida e a aplicação de regras nos comandos; renderizar duas vezes não deveria acrescentar dados ou alterar ações.
+Transações e desfazer sem complexidade prematura
+Preservaria a noção atual de ataque completo como uma operação reversível. Não adotaria um sistema completo de event sourcing como primeira tarefa. Começaria por um executor de comandos, eventos legíveis de auditoria e snapshots com retenção definida; depois avaliaria diferenças/checkpoints com medições reais. Sons e renderizações seriam efeitos após a confirmação, sem virar novas regras escondidas.
+Salvamentos e recursos
+Arquivos HTML diferentes servidos na mesma origem compartilham acesso a localStorage. Isso pede compatibilidade explícita e identificação do conjunto de regras; mudar host, porta ou protocolo também pode mudar a área de armazenamento disponível. MDN — localStorage e origem. Para dados grandes, não trataria IndexedDB como substituto de um backup exportável e importável.
+Para uma aplicação web instalável, Service Workers permitem estratégias de cache e atualização, mas exigem contexto seguro, com exceção de desenvolvimento local como localhost. É preciso verificar a distribuição escolhida e suas dependências; um arquivo com esse nome não cria disponibilidade offline por si só. MDN — Service Workers e funcionamento offline. Eu testaria uma missão com rede externa indisponível e adiaria atualizações para fora de uma sessão em andamento.
+18 recomendações priorizadas
+P0: antes de ampliar o escopo. P1: próxima rodada de qualidade e usabilidade. P2: evolução opcional. Esforços S/M/L/XL são comparações relativas, não estimativas de horas nem compromissos de prazo.
+TodasP0 · baseP1 · experiênciaP2 · expansão
+P0 Esforço S
+R01 · Definir o contrato do produto
+Base: O sistema automatiza contabilidade, mas decisões sobre Zonas e zumbis continuam no tabuleiro.
+O que eu faria: Escrever uma página com quem opera, dispositivo principal, o que é físico/digital, quais regras estão ativas e o que fica fora do escopo. Minha escolha inicial seria um operador em notebook/tablet, mesa física e dados físicos ou virtuais por opção.
+Ganho esperado: Evita cadastrar posições e inimigos apenas para satisfazer uma função isolada.
+Critério de conclusão: Qualquer nova função informa quais dados precisa e quem é responsável por confirmar o efeito físico.
+P0 Esforço M
+R02 · Fechar o ciclo de backup e recuperação
+Base: Há exportação JSON da partida; o importador identificado chama loadPrefs para personalizações. Não identifiquei uma entrada equivalente para restaurar o arquivo completo da partida.
+O que eu faria: Adicionar Importar partida com validação, prévia de versão/rodada/grupo e restauração em uma cópia. Manter salvamentos separados por partida e um ponto de recuperação anterior. Testar exportar → limpar contexto → importar → continuar.
+Ganho esperado: O backup deixa de depender da mesma origem e do mesmo perfil do navegador para ser recuperável por uma interface clara.
+Critério de conclusão: Uma partida com ataque pendente pode ser exportada e retomada em contexto novo, sem duplicar PA, dano, cartas ou ações.
+P0 Esforço M
+R03 · Separar regras, conteúdo e decisões da mesa
+Base: O projeto combina catálogo, símbolos, texto de efeito e definições aprovadas pelo usuário.
+O que eu faria: Manter o conjunto atual como perfil Regras da mesa, com revisão e origem por regra. Catalogar habilidades como automática, assistida ou manual. Um perfil oficial separado só deve ser anunciado após comparação específica com o manual; não trocar silenciosamente as regras escolhidas.
+Ganho esperado: A automação fica previsível, inclusive para armas duplas, PA, prioridades e cartas personalizadas.
+Critério de conclusão: O JSON da partida identifica perfil/revisão; a tela explica por que um bônus foi aplicado e quais decisões continuam manuais.
+P0 Esforço M
+R04 · Ter uma fonte canônica e uma geração reproduzível
+Base: Há oito HTMLs preservados e geradores por etapa; a raiz não apresentou um repositório .git no inventário examinado.
+O que eu faria: Preservar os HTMLs como versões de distribuição; desenvolver a partir de src/, dados/, assets/ e tests/, com um comando de build. Registrar código e decisões no Git, com releases e notas de mudança.
+Ganho esperado: Mantém a portabilidade de entregar um HTML, sem exigir que um único arquivo crescente seja a fonte de manutenção.
+Critério de conclusão: Um checkout limpo gera a mesma versão funcional e executa os checks documentados; nenhuma versão histórica precisa ser editada.
+P0 Esforço L
+R05 · Extrair o motor por comandos, em partes
+Base: render, save, recordAction e normalização são reatribuídos em várias camadas; algumas consultas também normalizam dados.
+O que eu faria: Começar por inventário ou habilidades. Receber um comando, validar as regras, calcular um novo estado/efeitos, persistir uma transação e só então atualizar a UI. Separar funções puras de comandos de efeitos de áudio/DOM. Não reescrever o produto inteiro nem adotar um framework só para encobrir a estrutura atual.
+Ganho esperado: Uma operação tem um ponto identificável de custo, histórico e persistência.
+Critério de conclusão: Consultar/renderizar o mesmo estado não o altera. Os cenários legados do módulo extraído passam antes e depois da migração.
+P0 Esforço M
+R06 · Controlar o histórico e reduzir gravações redundantes
+Base: No ensaio de um sobrevivente, 50 embaralhamentos levaram o JSON serializado de 34,137 a 739,872 bytes UTF-8 e acrescentaram 100 chamadas de gravação.
+O que eu faria: Definir política explícita de retenção. Separar o histórico descritivo da pilha de desfazer e usar checkpoints/diferenças quando o tamanho justificar. Gravar no commit da transação; manter retomada segura durante ações pendentes. Considerar IndexedDB para partidas/histórico/assets, mantendo exportação portátil.
+Ganho esperado: Menos cópias integrais e menos I/O síncrono em sessões longas; isso é prevenção, não uma alegação de travamento observado.
+Critério de conclusão: Medir tamanho e tempo em missões longas; um comando confirmado não dispara salvamentos integrais redundantes. O limite de desfazer é visível e não surpreende o jogador.
+P1 Esforço L
+R07 · Concentrar a localização de cada cópia física
+Base: A integridade atual compara pilhas, distribuidas e slots, que representam referências diferentes da mesma cópia.
+O que eu faria: Planejar uma estrutura cardsById/copiesById com localização canônica, identidade do modelo e marcadores da cópia. Derivar as visões de mão, mochila, chão e baralhos, em vez de duplicar a autoridade da localização. Migrar com o verificador independente já existente.
+Ganho esperado: Reduz o número de lugares que precisam ser sincronizados ao trocar, descartar, devolver ou eliminar.
+Critério de conclusão: Em toda sequência válida, uma cópia tem exatamente uma localização; operações inválidas mantêm o estado anterior.
+P0 Esforço M
+R08 · Versionar salvamento e migração explicitamente
+Base: A partida usa uma chave compartilhada na origem; versões de arquivos podem carregar o mesmo salvamento.
+O que eu faria: Guardar schemaVersion, engineVersion, catalogVersion, rulesProfileId e rulesRevision. Migrar uma cópia com passos explícitos e rejeitar gravação por versão incompatível. Usar revisão do estado para detectar duas abas editando o mesmo jogo.
+Ganho esperado: Evita tratar a abertura de um HTML antigo como se fosse uma restauração neutra.
+Critério de conclusão: Fixtures antigas são migradas de modo previsível; uma versão incompatível oferece consulta/exportação sem sobrescrever o original.
+P1 Esforço M
+R09 · Criar espaços separados para preparar e jogar
+Base: Em 1440 × 900, o painel da ficha começa na coordenada vertical 1303 px do documento.
+O que eu faria: Separar Preparar, Mesa e Revisar/Histórico. Durante o turno, priorizar sobrevivente ativo, vida, PA, ações e mãos, com grupo compacto ao lado. Manter configurações fora do fluxo principal. O protótipo demonstra essa hierarquia.
+Ganho esperado: Menos rolagem entre consultar a ficha e executar a ação.
+Critério de conclusão: Em notebook, o núcleo da ficha e as ações aparecem juntos sem rolar; em celular há foco em um sobrevivente e navegação curta para grupo e histórico.
+P1 Esforço M
+R10 · Oferecer ações por clique, teclado e toque
+Base: Os cinco slots observados da ficha são DIVs sem papel de botão ou entrada na ordem de Tab. O modal oferece seleção de carta, mas o movimento usa arraste.
+O que eu faria: Transformar os acionadores em botões acessíveis; manter o duplo clique como atalho e oferecer opções visíveis. Para mover, permitir escolher carta e destino por clique/teclado. Projetar controles principais com pelo menos 44 px de área útil como meta deste produto.
+Ganho esperado: A mesma função funciona com mouse, teclado e mesa em tablet, sem exigir precisão motora do arraste.
+Critério de conclusão: Inventário e aplicação dos resultados podem ser concluídos sem arrastar e sem duplo clique; foco visível retorna ao acionador após fechar o modal.
+P1 Esforço S
+R11 · Mostrar um comprovante curto de cada resolução
+Base: O motor já controla custo, PA confirmado, dano de fogo amigo e descarga, mas o jogador precisa reunir vários sinais.
+O que eu faria: Exibir uma faixa com 1 ação gasta, acertos confirmados, PA ganho, dano por destinatário e recarga pendente. Mostrar também acertos não confirmados antes de concluir; usar aviso informativo sem impedir a decisão manual de ignorá-los.
+Ganho esperado: A conferência do estado digital com o tabuleiro fica rápida e não depende apenas do histórico detalhado.
+Critério de conclusão: Antes de Dano aplicado, o resumo corresponde exatamente aos dados aceitos e às atribuições; após concluir, vira uma entrada legível e reversível.
+P1 Esforço M
+R12 · Preparar uma distribuição realmente autossuficiente
+Base: Com o servidor local funcionando e os recursos externos bloqueados, houve 32 requisições bloqueadas e retrato com naturalWidth igual a zero.
+O que eu faria: Empacotar os recursos necessários com manifesto de versão, verificar sua disponibilidade e oferecer fallback textual com os atributos. Para instalação web, avaliar cache por Service Worker e atualização adiada para fora da partida. Uma versão local empacotada também é uma opção.
+Ganho esperado: A sessão deixa de depender de imagens remotas disponíveis naquele momento.
+Critério de conclusão: A distribuição documentada abre uma missão sem internet, mostra recursos essenciais e recupera uma partida; a atualização não muda regras nem catálogo no meio da missão.
+P1 Esforço M
+R13 · Transformar os testes em uma estratégia de cobertura
+Base: Há boa evidência de 174 cenários na V6, mas quantidade de cenários não é cobertura de todas as combinações de regras.
+O que eu faria: Preservar os testes de fluxo; adicionar testes do motor e sequências geradas de comandos com invariantes de cartas/ações. Injetar dados/aleatoriedade nos testes e salvar a sequência que falhar. Manter uma matriz habilidade × equipamento × contexto × automação.
+Ganho esperado: Falhas passam a ser diagnosticadas perto da regra, sem depender de longos roteiros da interface.
+Critério de conclusão: Cada regra tem origem, casos válidos/limites e nível de automação; falhas raras podem ser reproduzidas por sequência registrada.
+P1 Esforço S
+R14 · Definir um pequeno sistema visual
+Base: O projeto cresceu por ajustes locais de CSS e várias necessidades compartilham cor, destaque e estado desabilitado.
+O que eu faria: Padronizar espaços, tipografia do sistema, botões, foco, cards, mensagens e cores semânticas. Reservar cores de nível para o nível; reforçar com rótulos. Deixar arte das cartas para reconhecimento/inspeção e tornar atributos legíveis fora da imagem.
+Ganho esperado: Novos componentes mantêm a mesma hierarquia e não voltam a apagar habilidades ativas por regras de opacidade genéricas.
+Critério de conclusão: Selecionado, indisponível, somente leitura e erro são visualmente distintos e compreensíveis sem depender apenas de cor.
+P2 Esforço L
+R15 · Dar significado persistente à campanha, se necessário
+Base: O modo Oficial identificado seleciona uma missão; não identifiquei um diário persistente de campanha com progressão entre missões.
+O que eu faria: Ou usar o nome Missão oficial para esse fluxo, ou desenhar Campanha como coleção de sessões com resultados, notas e regras de continuidade explícitas. Só guardar equipamentos/PA entre missões quando o perfil de campanha determinar.
+Ganho esperado: O nome da função corresponde ao que o jogador realmente recebe.
+Critério de conclusão: Retomar campanha mostra missões concluídas e próximas; não carrega progresso entre missões por uma suposição implícita.
+P2 Esforço XL
+R16 · Explorar celulares dos jogadores com um único anfitrião
+Base: A proposta atual funciona com um estado local e um operador; colaboração não foi implementada ou medida nesta revisão.
+O que eu faria: Se a mesa pedir vários aparelhos, deixar o anfitrião validar comandos com revisão esperada e identificador idempotente. Celulares enviam intenções; não mantêm baralhos independentes. Definir quem pode agir, desconexão, reconexão e conflito antes da UI.
+Ganho esperado: Distribui a operação sem criar duas autoridades para a mesma carta.
+Critério de conclusão: Dois aparelhos tentando mover a mesma cópia resultam em uma aceitação e uma recusa clara, sem duplicar estado.
+P2 Esforço M
+R17 · Criar uma saída de exibição independente
+Base: HUDs do OBS aparecem como interesse posterior nos registros; a tela de operação contém botões e informações que não precisam ir à transmissão.
+O que eu faria: Gerar uma visão somente leitura com seletores de estado para HP, PA, ações e fase. Separar a atualização do jogo da apresentação; não transmitir ordem dos baralhos. A aba Exibição do protótipo mostra apenas o conceito.
+Ganho esperado: O operador mantém sua interface prática enquanto espectadores recebem uma composição limpa.
+Critério de conclusão: A saída não aceita comandos de jogo e não altera o estado; enquadramento pode ser ajustado sem mudar a lógica de combate.
+P1 Esforço S
+R18 · Validar a rotina com partidas reais
+Base: Esta revisão foi feita por inspeção e navegador; não observou uma mesa real de jogadores.
+O que eu faria: Registrar duas sessões: tempo gasto na tela versus no tabuleiro, correções, cliques de navegação e dúvidas. Incluir alguém que não conhece o aplicativo. Separar erro de regra, erro de interface e preferência visual.
+Ganho esperado: As próximas mudanças passam a responder a atritos reais da mesa, não apenas à aparência de uma captura.
+Critério de conclusão: Prioridades são revistas com as observações e uma lista curta de problemas recorrentes; volume de áudio e uso em toque são avaliados por pessoas.
+Caminhos diferentes, inclusive opostos
+DireçãoO que seriaO que ganhaO que custa / minha escolha
+| Assistente mínimo | HP, PA, ações e inventário. Dados e baralhos majoritariamente físicos. | Quase nenhuma operação entre o jogador e a mesa; menor complexidade. | Abre mão de parte do motor já construído. Interessante como Modo rápido opcional, não como descarte do trabalho.
+| Assistente completo da mesa física | Motor atual, escolhas assistidas, dados físicos ou virtuais e informação organizada por tarefa. | Conserva a integridade e a automação úteis sem duplicar todo o tabuleiro. | Exige esclarecer fronteiras e melhorar o fluxo. É minha recomendação principal.
+| Tabuleiro virtual integral | Zonas, posição, linha de visão, zumbis, prioridades e resolução de missões dentro do aplicativo. | Pode validar quase toda a partida e habilitar jogo remoto. | É uma expansão de produto: representação do mapa, regras espaciais, inimigos, interface e testes novos. Eu não escolheria esse salto agora.
+| Mesa com aparelhos individuais | Um anfitrião mantém o jogo; cada jogador usa seu celular. | Reduz dependência de uma pessoa operando tudo. | Adiciona autoridade, rede, reconexão e conflitos. Só faria após observar a necessidade em partidas reais.
+| Ferramenta de transmissão | Camada somente leitura que apresenta a partida para espectadores. | Boa apresentação sem poluir a tela de operação. | É complemento, não substitui a qualidade do motor. Dá para construir depois com seletores bem definidos.
+Outra possibilidade de longo prazo seria transformar o núcleo em um organizador genérico de jogos cooperativos. Eu evitaria essa generalização até estabilizar o uso em Zombicide: abstrair vários jogos cedo tende a retirar clareza das regras e da interface.
+Como eu conduziria a execução até um resultado utilizável
+1
+Preparar a próxima etapa
+Entregar uma página de escopo, perfil de regras, dispositivos alvo e matriz de automação. Congelar a V6 e registrar casos de uso de uma sessão real.
+Saída: decisões curtas e revisáveis, sem iniciar mais uma expansão por hipótese.
+2
+Garantir a volta para casa
+Criar o caminho de importação de partidas, versões explícitas e recuperação. Estabelecer a fonte canônica/build e uma validação automática reproduzível.
+Saída: exportar em uma sessão e continuar em outra com estado equivalente.
+3
+Extrair um módulo como prova
+Começar por inventário ou habilidades, mantendo a UI existente. Remover sobrescritas desse módulo, centralizar comandos e separar efeitos.
+Saída: os cenários do módulo continuam passando; consultar o estado deixa de modificá-lo.
+4
+Experimentar a nova mesa
+Usar a demonstração para validar hierarquia e gestos. Implementar uma primeira fatia real: ficha ativa, ação e resumo na mesma área, com teclado/toque.
+Saída: pessoas conseguem agir e conferir resultado com menos navegação; a contagem é medida, não presumida.
+5
+Empacotar e testar uma sessão inteira
+Recursos locais/cache, retorno após fechar, áudio, tamanho de histórico e missão longa. Rodar os testes relevantes de regressão e uma sessão humana.
+Saída: pacote identificado, documentação de início/backup e uma lista clara dos limites conhecidos.
+6
+Escolher só então uma expansão
+Campanha persistente, saída de exibição, aparelhos individuais ou tabuleiro virtual, conforme o uso observado.
+Saída: uma expansão com hipótese e critério de sucesso próprios, sem juntar todas no mesmo ciclo.
+Resultados que eu mediria
+Recuperação: equivalência entre partida exportada e restaurada, inclusive com ação pendente.
+Integridade: nenhuma cópia física duplicada/perdida nas sequências válidas; comandos inválidos não alteram o estado.
+Esforço de uso: cliques e trocas de área para ação simples e para resolução de ataque, comparando os mesmos cenários antes/depois.
+Visibilidade: núcleo de HP, PA, ações e mãos na primeira tela do dispositivo alvo; telefone com composição própria.
+Sessão longa: tamanho do salvamento e tempo de commit medidos em intervalos, com política de retenção definida.
+Compreensão: jogadores sabem o que o aplicativo automatizou e o que ainda precisam confirmar no tabuleiro.
+Esses são critérios propostos, não resultados já alcançados. A revisão não atribui uma economia fictícia de tempo nem promete um percentual de melhoria.
+Limites da demonstração e da revisão
+O protótipo usa um grupo fictício e dados fixos, sem catálogo completo, descarregamento/recarga completos, todas as habilidades, campanhas, rede ou armazenamento. Sua finalidade é discutir hierarquia, confirmação de efeitos e alternativas ao arraste.
+Trocar a visão não cria conexão com OBS; dados físicos são informados manualmente. Sem interpretação de zumbis ou Zonas.
+As observações de layout e crescimento vêm do cenário isolado documentado. Não foram medidos desempenho de aparelhos físicos, todos os navegadores, quota real, todas as combinações de regras ou latência de uma partida inteira.
+O documento não modifica nem substitui as regras que você aprovou. Uma comparação oficial completa exigiria trabalho próprio e referências por regra.
+O inventário de versões e seus hashes foi conferido para assegurar que esta revisão não alterou os arquivos do aplicativo.
+Fontes e rastreabilidade
+Observações locais têm prioridade para descrever o projeto. As referências externas apoiam propostas técnicas e de acessibilidade; não foram usadas para substituir suas regras de mesa. Consulta nesta revisão.
+Referência oficial para documentação de regras
+W3C — alternativa a movimentos de arrastar
+W3C — tamanho mínimo de alvos
+MDN — Web Storage e operações síncronas
+MDN — IndexedDB
+MDN — Service Workers e funcionamento offline
+MDN — localStorage e origem
+Código: tamanho, funções, reatribuições e trechos com linha · Ensaio no navegador e crescimento do estado · 18 recomendações em JSON · Verificação dos arquivos e da demonstração
+Versões preservadas nesta revisão
+zombicide_nova_partida_8_8_4_v1.html07c612b957588b00b158a9d74baf0f512ece395643a7294801805e44a7dcbec5
+zombicide_nova_partida_8_8_4_v2.htmlbd70595e234646c3a4f45a8df5bd87cbc8737d6e16d0c5d08dba8b680070109c
+zombicide_nova_partida_8_9_v1.html7b497d1bc860ca96c75785cbd2805956563abc3561bc3c8ffe9bd5762ea1826b
+zombicide_nova_partida_8_9_v2.htmld91ef66531282ef30dd75a34c6db770b9159f5bf1820947fe7038ecb1a3b4fb2
+zombicide_nova_partida_8_9_v3.htmld91ef66531282ef30dd75a34c6db770b9159f5bf1820947fe7038ecb1a3b4fb2
+zombicide_nova_partida_8_9_v4.html5a6a236cef2fece6619b8eead09d1d4da2661d7fb27d94db0015c628c94a5c31
+zombicide_nova_partida_8_9_v5.htmlada11a26f0374bc0caa81f54d381656c2924b678f0d0368a8694c8bb37f60cbc
+zombicide_nova_partida_8_9_v6.html7a043d46e5394ba2e5520257af2a78da1c92769fd6d493f39ea7931320853cf3
+Revisão paralela · resultado analítico e demonstração independente · desenvolvimento da V6 pausado

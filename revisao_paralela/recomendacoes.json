@@ -1,0 +1,186 @@
+{
+  "data": "2026-12-09",
+  "escopo": "Revisão paralela; recomendações não aplicadas à V6",
+  "itens": [
+    {
+      "id": "R01",
+      "priority": "P0",
+      "effort": "S",
+      "title": "Definir o contrato do produto",
+      "basis": "O sistema automatiza contabilidade, mas decisões sobre Zonas e zumbis continuam no tabuleiro.",
+      "proposal": "Escrever uma página com quem opera, dispositivo principal, o que é físico/digital, quais regras estão ativas e o que fica fora do escopo. Minha escolha inicial seria um operador em notebook/tablet, mesa física e dados físicos ou virtuais por opção.",
+      "benefit": "Evita cadastrar posições e inimigos apenas para satisfazer uma função isolada.",
+      "acceptance": "Qualquer nova função informa quais dados precisa e quem é responsável por confirmar o efeito físico."
+    },
+    {
+      "id": "R02",
+      "priority": "P0",
+      "effort": "M",
+      "title": "Fechar o ciclo de backup e recuperação",
+      "basis": "Há exportação JSON da partida; o importador identificado chama loadPrefs para personalizações. Não identifiquei uma entrada equivalente para restaurar o arquivo completo da partida.",
+      "proposal": "Adicionar Importar partida com validação, prévia de versão/rodada/grupo e restauração em uma cópia. Manter salvamentos separados por partida e um ponto de recuperação anterior. Testar exportar → limpar contexto → importar → continuar.",
+      "benefit": "O backup deixa de depender da mesma origem e do mesmo perfil do navegador para ser recuperável por uma interface clara.",
+      "acceptance": "Uma partida com ataque pendente pode ser exportada e retomada em contexto novo, sem duplicar PA, dano, cartas ou ações."
+    },
+    {
+      "id": "R03",
+      "priority": "P0",
+      "effort": "M",
+      "title": "Separar regras, conteúdo e decisões da mesa",
+      "basis": "O projeto combina catálogo, símbolos, texto de efeito e definições aprovadas pelo usuário.",
+      "proposal": "Manter o conjunto atual como perfil Regras da mesa, com revisão e origem por regra. Catalogar habilidades como automática, assistida ou manual. Um perfil oficial separado só deve ser anunciado após comparação específica com o manual; não trocar silenciosamente as regras escolhidas.",
+      "benefit": "A automação fica previsível, inclusive para armas duplas, PA, prioridades e cartas personalizadas.",
+      "acceptance": "O JSON da partida identifica perfil/revisão; a tela explica por que um bônus foi aplicado e quais decisões continuam manuais."
+    },
+    {
+      "id": "R04",
+      "priority": "P0",
+      "effort": "M",
+      "title": "Ter uma fonte canônica e uma geração reproduzível",
+      "basis": "Há oito HTMLs preservados e geradores por etapa; a raiz não apresentou um repositório .git no inventário examinado.",
+      "proposal": "Preservar os HTMLs como versões de distribuição; desenvolver a partir de src/, dados/, assets/ e tests/, com um comando de build. Registrar código e decisões no Git, com releases e notas de mudança.",
+      "benefit": "Mantém a portabilidade de entregar um HTML, sem exigir que um único arquivo crescente seja a fonte de manutenção.",
+      "acceptance": "Um checkout limpo gera a mesma versão funcional e executa os checks documentados; nenhuma versão histórica precisa ser editada."
+    },
+    {
+      "id": "R05",
+      "priority": "P0",
+      "effort": "L",
+      "title": "Extrair o motor por comandos, em partes",
+      "basis": "render, save, recordAction e normalização são reatribuídos em várias camadas; algumas consultas também normalizam dados.",
+      "proposal": "Começar por inventário ou habilidades. Receber um comando, validar as regras, calcular um novo estado/efeitos, persistir uma transação e só então atualizar a UI. Separar funções puras de comandos de efeitos de áudio/DOM. Não reescrever o produto inteiro nem adotar um framework só para encobrir a estrutura atual.",
+      "benefit": "Uma operação tem um ponto identificável de custo, histórico e persistência.",
+      "acceptance": "Consultar/renderizar o mesmo estado não o altera. Os cenários legados do módulo extraído passam antes e depois da migração."
+    },
+    {
+      "id": "R06",
+      "priority": "P0",
+      "effort": "M",
+      "title": "Controlar o histórico e reduzir gravações redundantes",
+      "basis": "No ensaio de um sobrevivente, 50 embaralhamentos levaram o JSON serializado de 34,137 a 739,872 bytes UTF-8 e acrescentaram 100 chamadas de gravação.",
+      "proposal": "Definir política explícita de retenção. Separar o histórico descritivo da pilha de desfazer e usar checkpoints/diferenças quando o tamanho justificar. Gravar no commit da transação; manter retomada segura durante ações pendentes. Considerar IndexedDB para partidas/histórico/assets, mantendo exportação portátil.",
+      "benefit": "Menos cópias integrais e menos I/O síncrono em sessões longas; isso é prevenção, não uma alegação de travamento observado.",
+      "acceptance": "Medir tamanho e tempo em missões longas; um comando confirmado não dispara salvamentos integrais redundantes. O limite de desfazer é visível e não surpreende o jogador."
+    },
+    {
+      "id": "R07",
+      "priority": "P1",
+      "effort": "L",
+      "title": "Concentrar a localização de cada cópia física",
+      "basis": "A integridade atual compara pilhas, distribuidas e slots, que representam referências diferentes da mesma cópia.",
+      "proposal": "Planejar uma estrutura cardsById/copiesById com localização canônica, identidade do modelo e marcadores da cópia. Derivar as visões de mão, mochila, chão e baralhos, em vez de duplicar a autoridade da localização. Migrar com o verificador independente já existente.",
+      "benefit": "Reduz o número de lugares que precisam ser sincronizados ao trocar, descartar, devolver ou eliminar.",
+      "acceptance": "Em toda sequência válida, uma cópia tem exatamente uma localização; operações inválidas mantêm o estado anterior."
+    },
+    {
+      "id": "R08",
+      "priority": "P0",
+      "effort": "M",
+      "title": "Versionar salvamento e migração explicitamente",
+      "basis": "A partida usa uma chave compartilhada na origem; versões de arquivos podem carregar o mesmo salvamento.",
+      "proposal": "Guardar schemaVersion, engineVersion, catalogVersion, rulesProfileId e rulesRevision. Migrar uma cópia com passos explícitos e rejeitar gravação por versão incompatível. Usar revisão do estado para detectar duas abas editando o mesmo jogo.",
+      "benefit": "Evita tratar a abertura de um HTML antigo como se fosse uma restauração neutra.",
+      "acceptance": "Fixtures antigas são migradas de modo previsível; uma versão incompatível oferece consulta/exportação sem sobrescrever o original."
+    },
+    {
+      "id": "R09",
+      "priority": "P1",
+      "effort": "M",
+      "title": "Criar espaços separados para preparar e jogar",
+      "basis": "Em 1440 × 900, o painel da ficha começa na coordenada vertical 1303 px do documento.",
+      "proposal": "Separar Preparar, Mesa e Revisar/Histórico. Durante o turno, priorizar sobrevivente ativo, vida, PA, ações e mãos, com grupo compacto ao lado. Manter configurações fora do fluxo principal. O protótipo demonstra essa hierarquia.",
+      "benefit": "Menos rolagem entre consultar a ficha e executar a ação.",
+      "acceptance": "Em notebook, o núcleo da ficha e as ações aparecem juntos sem rolar; em celular há foco em um sobrevivente e navegação curta para grupo e histórico."
+    },
+    {
+      "id": "R10",
+      "priority": "P1",
+      "effort": "M",
+      "title": "Oferecer ações por clique, teclado e toque",
+      "basis": "Os cinco slots observados da ficha são DIVs sem papel de botão ou entrada na ordem de Tab. O modal oferece seleção de carta, mas o movimento usa arraste.",
+      "proposal": "Transformar os acionadores em botões acessíveis; manter o duplo clique como atalho e oferecer opções visíveis. Para mover, permitir escolher carta e destino por clique/teclado. Projetar controles principais com pelo menos 44 px de área útil como meta deste produto.",
+      "benefit": "A mesma função funciona com mouse, teclado e mesa em tablet, sem exigir precisão motora do arraste.",
+      "acceptance": "Inventário e aplicação dos resultados podem ser concluídos sem arrastar e sem duplo clique; foco visível retorna ao acionador após fechar o modal."
+    },
+    {
+      "id": "R11",
+      "priority": "P1",
+      "effort": "S",
+      "title": "Mostrar um comprovante curto de cada resolução",
+      "basis": "O motor já controla custo, PA confirmado, dano de fogo amigo e descarga, mas o jogador precisa reunir vários sinais.",
+      "proposal": "Exibir uma faixa com 1 ação gasta, acertos confirmados, PA ganho, dano por destinatário e recarga pendente. Mostrar também acertos não confirmados antes de concluir; usar aviso informativo sem impedir a decisão manual de ignorá-los.",
+      "benefit": "A conferência do estado digital com o tabuleiro fica rápida e não depende apenas do histórico detalhado.",
+      "acceptance": "Antes de Dano aplicado, o resumo corresponde exatamente aos dados aceitos e às atribuições; após concluir, vira uma entrada legível e reversível."
+    },
+    {
+      "id": "R12",
+      "priority": "P1",
+      "effort": "M",
+      "title": "Preparar uma distribuição realmente autossuficiente",
+      "basis": "Com o servidor local funcionando e os recursos externos bloqueados, houve 32 requisições bloqueadas e retrato com naturalWidth igual a zero.",
+      "proposal": "Empacotar os recursos necessários com manifesto de versão, verificar sua disponibilidade e oferecer fallback textual com os atributos. Para instalação web, avaliar cache por Service Worker e atualização adiada para fora da partida. Uma versão local empacotada também é uma opção.",
+      "benefit": "A sessão deixa de depender de imagens remotas disponíveis naquele momento.",
+      "acceptance": "A distribuição documentada abre uma missão sem internet, mostra recursos essenciais e recupera uma partida; a atualização não muda regras nem catálogo no meio da missão."
+    },
+    {
+      "id": "R13",
+      "priority": "P1",
+      "effort": "M",
+      "title": "Transformar os testes em uma estratégia de cobertura",
+      "basis": "Há boa evidência de 174 cenários na V6, mas quantidade de cenários não é cobertura de todas as combinações de regras.",
+      "proposal": "Preservar os testes de fluxo; adicionar testes do motor e sequências geradas de comandos com invariantes de cartas/ações. Injetar dados/aleatoriedade nos testes e salvar a sequência que falhar. Manter uma matriz habilidade × equipamento × contexto × automação.",
+      "benefit": "Falhas passam a ser diagnosticadas perto da regra, sem depender de longos roteiros da interface.",
+      "acceptance": "Cada regra tem origem, casos válidos/limites e nível de automação; falhas raras podem ser reproduzidas por sequência registrada."
+    },
+    {
+      "id": "R14",
+      "priority": "P1",
+      "effort": "S",
+      "title": "Definir um pequeno sistema visual",
+      "basis": "O projeto cresceu por ajustes locais de CSS e várias necessidades compartilham cor, destaque e estado desabilitado.",
+      "proposal": "Padronizar espaços, tipografia do sistema, botões, foco, cards, mensagens e cores semânticas. Reservar cores de nível para o nível; reforçar com rótulos. Deixar arte das cartas para reconhecimento/inspeção e tornar atributos legíveis fora da imagem.",
+      "benefit": "Novos componentes mantêm a mesma hierarquia e não voltam a apagar habilidades ativas por regras de opacidade genéricas.",
+      "acceptance": "Selecionado, indisponível, somente leitura e erro são visualmente distintos e compreensíveis sem depender apenas de cor."
+    },
+    {
+      "id": "R15",
+      "priority": "P2",
+      "effort": "L",
+      "title": "Dar significado persistente à campanha, se necessário",
+      "basis": "O modo Oficial identificado seleciona uma missão; não identifiquei um diário persistente de campanha com progressão entre missões.",
+      "proposal": "Ou usar o nome Missão oficial para esse fluxo, ou desenhar Campanha como coleção de sessões com resultados, notas e regras de continuidade explícitas. Só guardar equipamentos/PA entre missões quando o perfil de campanha determinar.",
+      "benefit": "O nome da função corresponde ao que o jogador realmente recebe.",
+      "acceptance": "Retomar campanha mostra missões concluídas e próximas; não carrega progresso entre missões por uma suposição implícita."
+    },
+    {
+      "id": "R16",
+      "priority": "P2",
+      "effort": "XL",
+      "title": "Explorar celulares dos jogadores com um único anfitrião",
+      "basis": "A proposta atual funciona com um estado local e um operador; colaboração não foi implementada ou medida nesta revisão.",
+      "proposal": "Se a mesa pedir vários aparelhos, deixar o anfitrião validar comandos com revisão esperada e identificador idempotente. Celulares enviam intenções; não mantêm baralhos independentes. Definir quem pode agir, desconexão, reconexão e conflito antes da UI.",
+      "benefit": "Distribui a operação sem criar duas autoridades para a mesma carta.",
+      "acceptance": "Dois aparelhos tentando mover a mesma cópia resultam em uma aceitação e uma recusa clara, sem duplicar estado."
+    },
+    {
+      "id": "R17",
+      "priority": "P2",
+      "effort": "M",
+      "title": "Criar uma saída de exibição independente",
+      "basis": "HUDs do OBS aparecem como interesse posterior nos registros; a tela de operação contém botões e informações que não precisam ir à transmissão.",
+      "proposal": "Gerar uma visão somente leitura com seletores de estado para HP, PA, ações e fase. Separar a atualização do jogo da apresentação; não transmitir ordem dos baralhos. A aba Exibição do protótipo mostra apenas o conceito.",
+      "benefit": "O operador mantém sua interface prática enquanto espectadores recebem uma composição limpa.",
+      "acceptance": "A saída não aceita comandos de jogo e não altera o estado; enquadramento pode ser ajustado sem mudar a lógica de combate."
+    },
+    {
+      "id": "R18",
+      "priority": "P1",
+      "effort": "S",
+      "title": "Validar a rotina com partidas reais",
+      "basis": "Esta revisão foi feita por inspeção e navegador; não observou uma mesa real de jogadores.",
+      "proposal": "Registrar duas sessões: tempo gasto na tela versus no tabuleiro, correções, cliques de navegação e dúvidas. Incluir alguém que não conhece o aplicativo. Separar erro de regra, erro de interface e preferência visual.",
+      "benefit": "As próximas mudanças passam a responder a atritos reais da mesa, não apenas à aparência de uma captura.",
+      "acceptance": "Prioridades são revistas com as observações e uma lista curta de problemas recorrentes; volume de áudio e uso em toque são avaliados por pessoas."
+    }
+  ]
+}

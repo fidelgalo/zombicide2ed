@@ -1,0 +1,260 @@
+{
+  "file": "zombicide_nova_partida_8_9_v6.html",
+  "bytes": 348930,
+  "lines": 1400,
+  "scripts": 2,
+  "scriptBytes": 289327,
+  "styleBlocks": 1,
+  "functionDeclarations": 222,
+  "functionAssignments": 56,
+  "reassignedFunctions": [
+    {
+      "name": "render",
+      "count": 5,
+      "lines": [
+        733,
+        899,
+        980,
+        1148,
+        1340
+      ]
+    },
+    {
+      "name": "handleGameAction",
+      "count": 4,
+      "lines": [
+        803,
+        880,
+        1146,
+        1324
+      ]
+    },
+    {
+      "name": "recordAction",
+      "count": 3,
+      "lines": [
+        806,
+        1147,
+        1323
+      ]
+    },
+    {
+      "name": "save",
+      "count": 3,
+      "lines": [
+        865,
+        979,
+        1133
+      ]
+    },
+    {
+      "name": "normalizeSkills",
+      "count": 3,
+      "lines": [
+        1272,
+        1348,
+        1382
+      ]
+    },
+    {
+      "name": "buildSkillMenu",
+      "count": 3,
+      "lines": [
+        1294,
+        1352,
+        1386
+      ]
+    },
+    {
+      "name": "renderProgress",
+      "count": 2,
+      "lines": [
+        807,
+        1371
+      ]
+    },
+    {
+      "name": "deckDraw",
+      "count": 2,
+      "lines": [
+        832,
+        1325
+      ]
+    },
+    {
+      "name": "deckMove",
+      "count": 2,
+      "lines": [
+        841,
+        1326
+      ]
+    },
+    {
+      "name": "skillRecord",
+      "count": 2,
+      "lines": [
+        1346,
+        1380
+      ]
+    },
+    {
+      "name": "stageSkillChoice",
+      "count": 2,
+      "lines": [
+        1350,
+        1384
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "key": "function save",
+      "line": 334,
+      "excerpt": "function loadPrefs(doc){custom=applyPrefs(doc);customDoc=clone(doc);$('source').options[1].disabled=false;$('source').value='custom';$('prefStatus').textContent='Personalizações V29 carregadas e validadas.';resetDraft()}function attempt(fn){try{$('error').textContent='';fn()}catch(e){$('error').textContent=e.message}}$('readLocal').onclick=()=>attempt(()=>{const s=localStorage.getItem(storageKey);if(!s)throw Error('Nenhuma personalização acessível nesta origem. Exporte o JSON na V29 e importe aqui.');loadPrefs(JSON.parse(s))});$('import').onclick=()=>$('file').click();$('file').onchange=async()=>{try{if($('file').files[0])loadPrefs(JSON.parse(await $('file').files[0].text()));$('error').textContent=''}catch(e){$('error').textContent=e.message}finally{$('file').value=''}};$('source').onchange=resetDraft;function render(){ $('result').textC"
+    },
+    {
+      "key": "function normalizeGameState",
+      "line": 514,
+      "excerpt": "function normalizeGameState(){"
+    },
+    {
+      "key": "function normalizeSurvivor",
+      "line": 505,
+      "excerpt": "function normalizeSurvivor(s){"
+    },
+    {
+      "key": "function undoSnapshot",
+      "line": 872,
+      "excerpt": "function undoSnapshot(){const state={};for(const k of Object.keys(game))if(!undoStatic.has(k))state[k]=game[k];return JSON.parse(JSON.stringify(state));}"
+    },
+    {
+      "key": "function undoTransaction",
+      "line": 873,
+      "excerpt": "function undoTransaction(label,fn){"
+    },
+    {
+      "key": "function wireInventorySlot",
+      "line": 791,
+      "excerpt": "function wireInventorySlot(el,p,kind,index,copy){"
+    },
+    {
+      "key": "function openBackpack",
+      "line": 911,
+      "excerpt": "function openBackpack(p,preferred){"
+    },
+    {
+      "key": "function skillRecord",
+      "line": 1258,
+      "excerpt": "function skillRecord(p,pa=p.experiencia,choices=p.escolhas_habilidades||{}){"
+    },
+    {
+      "key": "function automaticYellow",
+      "line": 1378,
+      "excerpt": "function automaticYellow(p,pa=p.experiencia){return pa>=7&&(p.habilidades?.amarelo||[]).length===1;}"
+    },
+    {
+      "key": "function combatAutomatic",
+      "line": 995,
+      "excerpt": "function combatAutomatic(p,copies,kind){"
+    },
+    {
+      "key": "function combatD6",
+      "line": 1042,
+      "excerpt": "function combatD6(){return 1+Math.floor(Math.random()*6);}"
+    },
+    {
+      "key": "const baseURL",
+      "line": 302,
+      "excerpt": "const baseURL='https://raw.githubusercontent.com/fidelgalo/zombicide2ed/main/Itens_equipamentos/';"
+    },
+    {
+      "key": "const characterBase",
+      "line": 305,
+      "excerpt": "const characterBase='https://raw.githubusercontent.com/fidelgalo/zombicide2ed/main/Personagens/';"
+    },
+    {
+      "key": "function usableFromBackpack",
+      "line": 503,
+      "excerpt": "function usableFromBackpack(model){return /mochila/i.test(model?.effect||'');}"
+    },
+    {
+      "key": "const undoStatic",
+      "line": 870,
+      "excerpt": "const undoStatic=new Set(['cartas','config_inicio','personalizacoes','totais','undo_history','redo_history']);"
+    },
+    {
+      "key": "function storeFutureDecks",
+      "line": 1240,
+      "excerpt": "function storeFutureDecks(rows){localStorage.setItem(deckDefaultsKey,JSON.stringify({schema:2,rows:setupClone(rows),vehicleAvailable:!!vehicleAvailable}));}"
+    },
+    {
+      "key": "function applySkillState",
+      "line": 383,
+      "excerpt": "function applySkillState(p,pa,choices){const state=skillState(p,pa,choices),c=p.controle_acoes;const live=game?.fluxo?.ativo===p.id&&c&&!c.encerrado&&c.rodada===game.rodada;if(live){const base=(p.acoes_iniciais||3)+(state.active.includes('acao')?1:0),delta=base-c.base;const keys=state.active.filter(k=>freeTypes[k]);if(c.comuns+delta<0||c.extras.some(r=>!keys.includes(r.id)&&r.restantes<1))return false;const old=c.extras;const next=keys.map(k=>old.find(r=>r.id===k)||{id:k,tipo:freeTypes[k][0],nome:freeTypes[k][1],restantes:1});for(const h of c.historico){h.antes.comuns+=delta;h.antes.extras=next.map(r=>{const i=old.findIndex(x=>x.id===r.id);return i<0?1:h.antes.extras[i]})}c.comuns+=delta;c.base=base;c.extras=next;p.acoes_disponiveis=c.comuns+next.reduce((n,r)=>n+r.restantes,0)}p.escolhas_habilidades=state.picked;p.habilidades_ativas=state"
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "zombicide_nova_partida_8_8_4_v1.html",
+      "bytes": 261536,
+      "sha256": "07c612b957588b00b158a9d74baf0f512ece395643a7294801805e44a7dcbec5"
+    },
+    {
+      "file": "zombicide_nova_partida_8_8_4_v2.html",
+      "bytes": 263541,
+      "sha256": "bd70595e234646c3a4f45a8df5bd87cbc8737d6e16d0c5d08dba8b680070109c"
+    },
+    {
+      "file": "zombicide_nova_partida_8_9_v1.html",
+      "bytes": 292280,
+      "sha256": "7b497d1bc860ca96c75785cbd2805956563abc3561bc3c8ffe9bd5762ea1826b"
+    },
+    {
+      "file": "zombicide_nova_partida_8_9_v2.html",
+      "bytes": 321289,
+      "sha256": "d91ef66531282ef30dd75a34c6db770b9159f5bf1820947fe7038ecb1a3b4fb2"
+    },
+    {
+      "file": "zombicide_nova_partida_8_9_v3.html",
+      "bytes": 321289,
+      "sha256": "d91ef66531282ef30dd75a34c6db770b9159f5bf1820947fe7038ecb1a3b4fb2"
+    },
+    {
+      "file": "zombicide_nova_partida_8_9_v4.html",
+      "bytes": 337393,
+      "sha256": "5a6a236cef2fece6619b8eead09d1d4da2661d7fb27d94db0015c628c94a5c31"
+    },
+    {
+      "file": "zombicide_nova_partida_8_9_v5.html",
+      "bytes": 345075,
+      "sha256": "ada11a26f0374bc0caa81f54d381656c2924b678f0d0368a8694c8bb37f60cbc"
+    },
+    {
+      "file": "zombicide_nova_partida_8_9_v6.html",
+      "bytes": 348930,
+      "sha256": "7a043d46e5394ba2e5520257af2a78da1c92769fd6d493f39ea7931320853cf3"
+    }
+  ],
+  "importAndStorage": [
+    {
+      "key": "id=\"import\"",
+      "line": 225,
+      "excerpt": "class=\"row\"><button type=\"button\" id=\"readLocal\"></button><button type=\"button\" id=\"import\"></button><input type=\"file\" id=\"file\" accept=\".json,application/json\" hidden></div><p id=\"prefStatus\"></p></div></form><p id=\"error\" role=\"alert\"></p></details></section><section><details class=\"setup-details\" id=\"configSummaryD"
+    },
+    {
+      "key": "id=\"file\"",
+      "line": 225,
+      "excerpt": "adLocal\"></button><button type=\"button\" id=\"import\"></button><input type=\"file\" id=\"file\" accept=\".json,application/json\" hidden></div><p id=\"prefStatus\"></p></div></form><p id=\"error\" role=\"alert\"></p></details></section><section><details class=\"setup-details\" id=\"configSummaryDetails\" open><summary>Configuração dos b"
+    },
+    {
+      "key": "loadPrefs(JSON.parse",
+      "line": 334,
+      "excerpt": " personalização acessível nesta origem. Exporte o JSON na V29 e importe aqui.');loadPrefs(JSON.parse(s))});$('import').onclick=()=>$('file').click();$('file').onchange=async()=>{try{if($('file').files[0])loadPrefs(JSON.parse(await $('file').files[0].text()));$('error').textContent=''}catch(e){$('error').textContent=e.m"
+    },
+    {
+      "key": "gameKey=",
+      "line": 301,
+      "excerpt": "=id=>document.getElementById(id);let custom=null,customDoc=null,game=null;const gameKey='zombicide2ed.partida.v1';const groups=[['gray','Armas iniciais'],['blue','Equipamentos'],['red','Armas especiais'],['vehicle','Veículos']];let draft=null, vehicleAvailable=false, activeDeck=null, modalRows=null;\r\nconst baseURL='htt"
+    }
+  ]
+}

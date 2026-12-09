@@ -1,0 +1,173 @@
+{
+  "method": "Playwright/Chromium; contextos novos e isolados; nenhum perfil pessoal. Medições exploratórias, sem auditoria completa de desempenho/acessibilidade.",
+  "metrics": {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "pageHeight": 1891,
+    "scrollY": 249,
+    "panels": [
+      {
+        "id": "roundPanel",
+        "top": 405,
+        "height": 1458
+      },
+      {
+        "id": "actionPanel",
+        "top": 861,
+        "height": 426
+      },
+      {
+        "id": "progressPanel",
+        "top": 1303,
+        "height": 338
+      },
+      {
+        "id": "playDeckPanel",
+        "top": 1661,
+        "height": 61
+      }
+    ],
+    "visibleButtons": 26,
+    "slots": [
+      {
+        "tag": "DIV",
+        "kind": "hand",
+        "role": null,
+        "tabIndex": -1,
+        "ariaLabel": null
+      },
+      {
+        "tag": "DIV",
+        "kind": "backpack",
+        "role": null,
+        "tabIndex": -1,
+        "ariaLabel": null
+      },
+      {
+        "tag": "DIV",
+        "kind": "backpack",
+        "role": null,
+        "tabIndex": -1,
+        "ariaLabel": null
+      },
+      {
+        "tag": "DIV",
+        "kind": "backpack",
+        "role": null,
+        "tabIndex": -1,
+        "ariaLabel": null
+      },
+      {
+        "tag": "DIV",
+        "kind": "hand",
+        "role": null,
+        "tabIndex": -1,
+        "ariaLabel": null
+      }
+    ],
+    "smallControls": [
+      {
+        "label": "Diminuir HP / 3 de Doug",
+        "width": 22,
+        "height": 28
+      },
+      {
+        "label": "Aumentar HP / 3 de Doug",
+        "width": 22,
+        "height": 28
+      },
+      {
+        "label": "Diminuir PA de Doug",
+        "width": 22,
+        "height": 28
+      },
+      {
+        "label": "Aumentar PA de Doug",
+        "width": 22,
+        "height": 28
+      }
+    ]
+  },
+  "modal": {
+    "text": "Inventário — Doug\nMochila 1\nMochila 2\nMochila 3\nMão esquerda\nMão direita\nFechar",
+    "slots": [
+      {
+        "name": "Mochila 1",
+        "draggable": false,
+        "text": "Mochila 1"
+      },
+      {
+        "name": "Mochila 2",
+        "draggable": false,
+        "text": "Mochila 2"
+      },
+      {
+        "name": "Mochila 3",
+        "draggable": false,
+        "text": "Mochila 3"
+      },
+      {
+        "name": "Mão esquerda",
+        "draggable": true,
+        "text": "Mão esquerda"
+      },
+      {
+        "name": "Mão direita",
+        "draggable": false,
+        "text": "Mão direita"
+      }
+    ]
+  },
+  "storageGrowth": [
+    {
+      "operations": 0,
+      "storedChars": 34059,
+      "jsonUtf8Bytes": 34137,
+      "undoEntries": 0,
+      "redoEntries": 0,
+      "storageWrites": 4
+    },
+    {
+      "operations": 10,
+      "storedChars": 144714,
+      "jsonUtf8Bytes": 144912,
+      "undoEntries": 10,
+      "redoEntries": 0,
+      "storageWrites": 24
+    },
+    {
+      "operations": 25,
+      "storedChars": 339144,
+      "jsonUtf8Bytes": 339522,
+      "undoEntries": 25,
+      "redoEntries": 0,
+      "storageWrites": 54
+    },
+    {
+      "operations": 50,
+      "storedChars": 739194,
+      "jsonUtf8Bytes": 739872,
+      "undoEntries": 50,
+      "redoEntries": 0,
+      "storageWrites": 104
+    }
+  ],
+  "mobile": {
+    "width": 390,
+    "pageWidth": 390,
+    "pageHeight": 2763
+  },
+  "blockedExternalRequests": 32,
+  "imagesWithoutExternalNetwork": [
+    {
+      "alt": "",
+      "url": "https://raw.githubusercontent.com/fidelgalo/zombicide2ed/main/Personagens/doug_mini.png",
+      "complete": true,
+      "width": 0
+    }
+  ],
+  "realReloadPreservedState": true,
+  "errors": []
+}

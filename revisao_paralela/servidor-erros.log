@@ -1,0 +1,12 @@
+127.0.0.1 - - [09/Dec/2026 00:02:01] "GET /zombicide_nova_partida_8_9_v6.html HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 00:02:01] "GET /som_nivel.mp3 HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 00:02:02] code 404, message File not found
+127.0.0.1 - - [09/Dec/2026 00:02:02] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [09/Dec/2026 00:02:05] "GET /zombicide_nova_partida_8_9_v6.html HTTP/1.1" 304 -
+127.0.0.1 - - [09/Dec/2026 00:02:05] "GET /zombicide_nova_partida_8_9_v6.html HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 00:02:05] "GET /som_nivel.mp3 HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 00:14:02] "GET /revisao_paralela/prototipo.html HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 00:14:04] "GET /revisao_paralela/relatorio.html HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 00:14:04] "GET /revisao_paralela/atual-jogo-primeira-tela.png HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 00:14:04] "GET /revisao_paralela/atual-sem-recursos-externos.png HTTP/1.1" 200 -
+127.0.0.1 - - [09/Dec/2026 00:14:04] "GET /revisao_paralela/prototipo-mesa.png HTTP/1.1" 200 -

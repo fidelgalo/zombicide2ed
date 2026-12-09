@@ -1,0 +1,53 @@
+{
+  "status": "APROVADO",
+  "checks": [
+    {
+      "name": "Protótipo: estado inicial, atributos e ações próximos na primeira tela",
+      "status": "APROVADO"
+    },
+    {
+      "name": "Protótipo: ataque, Amarela, fogo amigo e desfazer/refazer de uma transação",
+      "status": "APROVADO"
+    },
+    {
+      "name": "Protótipo: cancelar ataque restaura o estado inicial",
+      "status": "APROVADO"
+    },
+    {
+      "name": "Protótipo: mover carta sem arraste e conferir custo e desfazer",
+      "status": "APROVADO"
+    },
+    {
+      "name": "Protótipo: teclado seleciona equipamento e impede destino inválido na mão",
+      "status": "APROVADO"
+    },
+    {
+      "name": "Protótipo: dados físicos, soma inválida recusada e resultado manual aceito",
+      "status": "APROVADO"
+    },
+    {
+      "name": "Protótipo: checklist, visão somente leitura e estado sem armazenamento",
+      "status": "APROVADO"
+    },
+    {
+      "name": "Protótipo: tela estreita sem excesso horizontal e controles de ação com 44 px",
+      "status": "APROVADO"
+    },
+    {
+      "name": "Protótipo: nenhuma dependência externa ou exceção observada",
+      "status": "APROVADO"
+    },
+    {
+      "name": "Relatório: 18 recomendações, filtros de prioridade e links locais válidos",
+      "status": "APROVADO"
+    },
+    {
+      "name": "Preservação: os oito HTMLs de distribuição não foram alterados",
+      "status": "APROVADO"
+    }
+  ],
+  "externals": 0,
+  "errors": [],
+  "productionHtmlUnchanged": true,
+  "note": "Checks do relatório e do protótipo independente. Não são reexecução da suíte de 174 cenários da V6."
+}
